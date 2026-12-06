@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Launchpad Terminal</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&display=swap">
 <style>
@@ -104,6 +105,21 @@ svg text{font:12px var(--mono);fill:var(--dim)}
 .fk button{background:#121a23;border:1px solid #2a3542;border-radius:3px;cursor:pointer;padding:3px 8px;min-height:30px;color:var(--ink)}
 .fk button b{color:var(--hl);font-family:var(--mono);margin-right:4px}
 .fk .note{margin-left:auto}
+#askf{display:flex;gap:8px;padding:10px 14px 4px}
+#askq{flex:1;height:40px;background:#000;border:1px solid #2a3542;border-radius:4px;padding:0 12px;font:16px var(--sans);outline:none}
+#askq:focus{border-color:var(--acc)}
+#askf .btn{height:40px;padding:0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:6px 14px 10px;border-bottom:1px solid var(--line)}
+.chips .btn{font-weight:500;color:var(--dim);height:auto;min-height:32px;padding:4px 10px;text-align:left}
+.chips .btn:hover{color:var(--ink)}
+#askout{padding:14px 18px;overflow:auto;flex:1;font-size:15px;line-height:1.6;white-space:pre-wrap;max-width:880px}
+#askout.idle{color:var(--dim)}
+.bell{color:var(--hl);margin-left:5px;font-size:11px;vertical-align:2px}
+#toasts{position:fixed;right:16px;bottom:56px;display:grid;gap:8px;z-index:20}
+#toasts div{background:#0d1218;border:1px solid #ffd84a66;border-left:4px solid var(--hl);padding:10px 14px;border-radius:4px;max-width:320px;font-size:14px;box-shadow:0 6px 20px #0008}
+#toasts b{font-family:var(--mono);color:var(--hl)}
+#sync{white-space:nowrap}
+.fk #inst{border-color:var(--acc);color:var(--acc)}
 @media(max-width:1100px){.grid{grid-template-columns:minmax(220px,30%) minmax(0,1fr)}.side{grid-column:1/-1}.side .scr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
 @media(max-width:760px){
 body{overflow:auto}html,body{height:auto}.app{height:auto;display:block}
@@ -131,16 +147,17 @@ body{overflow:auto}html,body{height:auto}.app{height:auto;display:block}
   <section class="pane main">
     <div class="qh"><h1 id="qs"></h1><span class="px" id="qp"></span><span class="ch" id="qc"></span><span class="ds" id="qd"></span></div>
     <div class="bar" id="tabs">
-      <button class="tab on" data-v="chart">Chart</button><button class="tab" data-v="news">Wire</button><button class="tab" data-v="book">Book</button><button class="tab" data-v="help">Help</button>
+      <button class="tab on" data-v="chart">Chart</button><button class="tab" data-v="news">Wire</button><button class="tab" data-v="book">Book</button><button class="tab" data-v="ask">Analyst</button><button class="tab" data-v="help">Help</button>
       <span class="sp"></span><span id="tfs"></span><button class="btn" id="ct" title="Toggle candles or line">Line</button>
     </div>
     <div class="view on" id="v-chart"><div class="stats" id="st"></div><div class="fig" id="fig"><canvas id="cv"></canvas></div></div>
     <div class="view" id="v-news"><div class="scr news" id="news"></div></div>
     <div class="view" id="v-book"><div class="book"><div><table class="lad"><thead><tr><th>Bid size</th><th>Price</th><th>Ask size</th></tr></thead><tbody id="lad"></tbody></table></div><div><table><thead><tr><th>Time</th><th>Price</th><th>Size</th></tr></thead><tbody id="ts"></tbody></table></div></div></div>
+    <div class="view" id="v-ask"><form id="askf" autocomplete="off"><input id="askq" aria-label="Question for the analyst" placeholder="Ask about NVDA, your watchlist, the curve…"><button class="btn on">Ask</button></form><div class="chips" id="chips"></div><div id="askout" class="idle" aria-live="polite">Ask Claude about anything on your screen: the selected security, your watchlist, the markets column or the wire. It reads the terminal's own simulated numbers through tools, so treat its answers as practice, not advice.</div></div>
     <div class="view" id="v-help"><div class="help">
       <p>Every pane is driven from the command line at the top. Start typing anywhere and it takes the keys. <b>Enter</b> runs, <b>↑ ↓</b> recall history, <b>Esc</b> clears.</p>
       <h3>Securities</h3><table><tr><td>NVDA</td><td>Load a security into the main pane</td></tr><tr><td>NVDA BOOK</td><td>Load and open a view: CHART, WIRE, BOOK</td></tr><tr><td>ADD AMD · DEL AMD</td><td>Add to or remove from the watchlist (saved in this browser)</td></tr></table>
-      <h3>Views</h3><table><tr><td>CHART · C</td><td>Price chart with 20-period average and volume. Hover for the bar readout</td></tr><tr><td>1D 5D 1M 6M 1Y</td><td>Chart range</td></tr><tr><td>LINE · CANDLE</td><td>Chart style</td></tr><tr><td>WIRE · N</td><td>Market wire: session highs, block trades, average crosses</td></tr><tr><td>BOOK · B</td><td>Order book ladder and time and sales</td></tr><tr><td>TOP · BOTTOM</td><td>Load today's best or worst performer</td></tr><tr><td>HELP · ?</td><td>This page</td></tr></table>
+      <h3>Views</h3><table><tr><td>CHART · C</td><td>Price chart with 20-period average and volume. Hover for the bar readout</td></tr><tr><td>1D 5D 1M 6M 1Y</td><td>Chart range</td></tr><tr><td>LINE · CANDLE</td><td>Chart style</td></tr><tr><td>WIRE · N</td><td>Market wire: session highs, block trades, average crosses</td></tr><tr><td>BOOK · B</td><td>Order book ladder and time and sales</td></tr><tr><td>TOP · BOTTOM</td><td>Load today's best or worst performer</td></tr><tr><td>ASK question</td><td>Ask Claude, which reads the terminal's numbers. Also the Analyst tab</td></tr><tr><td>ALERT NVDA &gt; 185</td><td>Price alert, above or below. ALERTS lists them, ALERT CLEAR removes them all</td></tr><tr><td>HELP · ?</td><td>This page</td></tr></table>
       <h3>About the data</h3><p>Prices, volumes, the book and the wire are simulated in the page from a random walk. Starting prices are rough, the moves are made up, and none of it is market data or advice. A hosted page cannot reach outside data feeds, so to wire in real quotes you would run this file locally behind a quote API.</p>
     </div></div>
   </section>
@@ -157,8 +174,9 @@ body{overflow:auto}html,body{height:auto}.app{height:auto;display:block}
 </main>
 <footer class="fk" id="fk">
   <button data-c="HELP"><b>?</b>Help</button><button data-c="CHART"><b>C</b>Chart</button><button data-c="WIRE"><b>N</b>Wire</button><button data-c="BOOK"><b>B</b>Book</button><button data-c="TOP"><b>TOP</b>Best today</button><button data-c="BOTTOM"><b>BOT</b>Worst today</button>
-  <span class="note">Simulated prices for demonstration. Not market data, not advice.</span>
+  <button data-c="ASK"><b>ASK</b>Analyst</button><button id="inst" hidden>Install desktop app</button><span class="note"><span id="sync">Saved in this browser</span> · Simulated prices. Not market data, not advice.</span>
 </footer>
+<div id="toasts" aria-live="polite"></div>
 </div>
 <script>
 {
@@ -171,10 +189,14 @@ const MK=[["S&P 500",6840,.9],["Nasdaq 100",25300,1.2],["Dow Jones",47900,.8],["
 const FX=[["EUR/USD",1.165,.4,4],["USD/JPY",155.2,.5,2],["GBP/USD",1.334,.45,4],["USD/CHF",.803,.45,4],["AUD/USD",.662,.6,4],["USD/CAD",1.396,.35,4],["USD/CNH",7.07,.25,4]].map(([n,p,v,d])=>({n,prev:p,last:p*(1+N()*v/100*.6),v,d}));
 const TEN=["3M","6M","1Y","2Y","3Y","5Y","7Y","10Y","20Y","30Y"];
 const YB=[3.82,3.74,3.62,3.52,3.55,3.68,3.88,4.12,4.66,4.72],YA=YB.map((y,i)=>y+.1+i*.008+N()*.03);let YC=YB.map(y=>y+N()*.02);
-let st={sel:"NVDA",tf:"1D",view:"chart",line:false,wl:["AAPL","MSFT","NVDA","AMZN","GOOGL","META","TSLA","JPM","LLY","XOM","AMD","BA"]};
+let st={sel:"NVDA",tf:"1D",view:"chart",line:false,alerts:[],wl:["AAPL","MSFT","NVDA","AMZN","GOOGL","META","TSLA","JPM","LLY","XOM","AMD","BA"]};
 try{Object.assign(st,JSON.parse(localStorage.getItem("lpterm")||"{}"))}catch(e){}
-st.wl=st.wl.filter(s=>S[s]);if(!S[st.sel])st.sel="NVDA";
-const save=()=>{try{localStorage.setItem("lpterm",JSON.stringify({sel:st.sel,tf:st.tf,wl:st.wl,line:st.line}))}catch(e){}};
+const prefs=()=>({sel:st.sel,tf:st.tf,wl:st.wl,line:st.line,alerts:st.alerts});
+function clean(d){if(!d||typeof d!="object")return;if(Array.isArray(d.wl))st.wl=d.wl.filter(x=>typeof x=="string"&&S[x]);if(Array.isArray(d.alerts))st.alerts=d.alerts.filter(a=>a&&S[a.s]&&(a.op==">"||a.op=="<")&&isFinite(a.px)).map(a=>({s:a.s,op:a.op,px:+a.px}));if(["1D","5D","1M","6M","1Y"].includes(d.tf))st.tf=d.tf;if(typeof d.line=="boolean")st.line=d.line;if(S[d.sel])st.sel=d.sel}
+clean(st);if(!S[st.sel])st.sel="NVDA";
+let dbRef=null,writing=false,again=false,wt=0;
+async function flush(){if(!dbRef)return;if(writing){again=true;return}writing=true;try{await dbRef.set(prefs())}catch(e){if(e&&e.code=="invalid_argument"){dbRef=null;$("sync").textContent="Saved in this browser"}}writing=false;if(again){again=false;flush()}}
+const save=()=>{try{localStorage.setItem("lpterm",JSON.stringify(prefs()))}catch(e){}clearTimeout(wt);wt=setTimeout(flush,800)};
 const $=id=>document.getElementById(id);
 const pct=o=>(o.last/o.prev-1)*100;
 const fp=(x,d)=>x.toLocaleString("en-US",{minimumFractionDigits:d??2,maximumFractionDigits:d??2});
@@ -189,11 +211,11 @@ const tape=[];const wire=[];const prints=[];
 function addWire(s,txt){const t=new Date();wire.unshift({t,s,txt});if(wire.length>80)wire.pop();if(st.view=="news")rNews()}
 function hm(t){return t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
 /* ---------- renderers ---------- */
-function rWL(flash){$("wl").innerHTML=st.wl.map(s=>{const o=S[s],p=pct(o),f=flash&&flash[s]?(flash[s]>0?" fu":" fd"):"";return`<tr data-s="${s}" class="${s==st.sel?"sel":""}"><td>${s}<span class="nm">${esc(o.n)}</span></td><td class="${f.trim()}">${fp(o.last)}</td><td class="${cls(p)}">${fs(p)}</td><td><button class="x" data-del="${s}" aria-label="Remove ${s}">×</button></td></tr>`}).join("")||`<tr><td colspan="4" style="color:var(--dim);white-space:normal">Empty. Type ADD AAPL or use the box above.</td></tr>`}
+function rWL(flash){$("wl").innerHTML=st.wl.map(s=>{const o=S[s],p=pct(o),f=flash&&flash[s]?(flash[s]>0?" fu":" fd"):"";const al=st.alerts.filter(a=>a.s==s);return`<tr data-s="${s}" class="${s==st.sel?"sel":""}"><td>${s}${al.length?`<span class="bell" title="${al.map(a=>a.op+" "+fp(a.px)).join(", ")}">●</span>`:""}<span class="nm">${esc(o.n)}</span></td><td class="${f.trim()}">${fp(o.last)}</td><td class="${cls(p)}">${fs(p)}</td><td><button class="x" data-del="${s}" aria-label="Remove ${s}">×</button></td></tr>`}).join("")||`<tr><td colspan="4" style="color:var(--dim);white-space:normal">Empty. Type ADD AAPL or use the box above.</td></tr>`}
 function rHead(){const o=S[st.sel],p=pct(o),d=o.last-o.prev;$("qs").textContent=o.s;$("qp").textContent=fp(o.last);$("qc").className="ch "+cls(p);$("qc").textContent=`${fs(d)}  ${fs(p)}%`;$("qd").textContent=`${o.n} · ${o.sec} · US equity, USD`;
 $("st").innerHTML=[["Open",fp(o.open)],["Prev close",fp(o.prev)],["Day high",fp(o.hi)],["Day low",fp(o.lo)],["Volume",fv(o.vol)],["52-wk range",fp(Math.min(o.y1,o.lo),0)+" – "+fp(Math.max(o.y2,o.hi),0)]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}
 function rTF(){$("tfs").innerHTML=Object.keys(TF).map(k=>`<button class="btn${k==st.tf?" on":""}" data-tf="${k}">${k}</button>`).join(" ");$("ct").textContent=st.line?"Candles":"Line"}
-function rView(){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.v==st.view));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id=="v-"+st.view));if(st.view=="chart")draw();if(st.view=="news")rNews();if(st.view=="book")rBook()}
+function rView(){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.v==st.view));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id=="v-"+st.view));if(st.view=="chart")draw();if(st.view=="news")rNews();if(st.view=="book")rBook();if(st.view=="ask")rChips()}
 function rNews(){$("news").innerHTML=wire.map(w=>`<div><time>${hm(w.t)}</time><span>${w.s?`<b data-s="${w.s}">${w.s}</b> `:""}${esc(w.txt)}</span></div>`).join("")}
 function rBook(){const o=S[st.sel],tk=o.last>100?.05:.01;let rows=[],mx=0;const lv=[];for(let i=10;i>=1;i--){const a=Math.round((200+R()*2400)*(1+i*.15))*1;lv.push([null,o.last+tk*i,a]);mx=Math.max(mx,a)}for(let i=1;i<=10;i++){const b=Math.round((200+R()*2400)*(1+i*.15));lv.push([b,o.last-tk*i+tk,null]);mx=Math.max(mx,b)}
 rows=lv.map(([b,p,a])=>`<tr><td>${b?`<i style="width:${b/mx*100}%;background:var(--up);left:0;right:auto"></i><span class="up">${b.toLocaleString()}</span>`:""}</td><td style="text-align:center;color:${a?"var(--dn)":"var(--up)"}">${fp(p)}</td><td>${a?`<i style="width:${a/mx*100}%;background:var(--dn)"></i><span class="dn">${a.toLocaleString()}</span>`:""}</td></tr>`);$("lad").innerHTML=rows.join("");
@@ -226,7 +248,7 @@ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();mouse={
 /* ---------- simulation ---------- */
 function step(){const flash={};const ks=Object.keys(S);for(let j=0;j<7;j++){const o=S[ks[Math.floor(R()*ks.length)]];const old=o.last;o.last*=1+N()*o.v/100*.04;o.hi=Math.max(o.hi,o.last);o.lo=Math.min(o.lo,o.last);const z=Math.round((1+R()*20))*100;o.vol+=z;flash[o.s]=o.last-old;
 for(const tf in o.bars){const bb=o.bars[tf],lb=bb[bb.length-1];lb.c=o.last;lb.h=Math.max(lb.h,o.last);lb.l=Math.min(lb.l,o.last);lb.v+=z}
-prints.unshift({s:o.s,t:new Date(),p:o.last,z,u:o.last>=old});if(prints.length>400)prints.pop();
+checkAlerts(o);prints.unshift({s:o.s,t:new Date(),p:o.last,z,u:o.last>=old});if(prints.length>400)prints.pop();
 if(o.last>=o.hi&&R()<.5)addWire(o.s,`hits a new session high at ${fp(o.last)}, ${fs(pct(o))}% on the day`);else if(o.last<=o.lo&&R()<.5)addWire(o.s,`slips to a session low at ${fp(o.last)}, ${fs(pct(o))}% on the day`);else if(R()<.02){const q=Math.round(50+R()*450);addWire(o.s,`block trade: ${q}K shares at ${fp(o.last)}, about $${fv(q*1e3*o.last)}`)}}
 [...MK,...FX].forEach(m=>{if(R()<.5)m.last*=1+N()*m.v/100*.03});YC=YC.map(y=>y+N()*.002);
 rWL(flash);if(flash[st.sel]){rHead();if(st.view=="chart"&&!mouse)draw();if(st.view=="book")rBook()}rSide();if(R()<.15)drawCurve()}
@@ -235,11 +257,15 @@ function crossNote(){const o=S[SEC[Math.floor(R()*SEC.length)][0]],b=bars(o,"1D"
 /* seed wire */
 SEC.slice(0,8).forEach(([s])=>{const o=S[s];addWire(s,`opens at ${fp(o.open)} versus ${fp(o.prev)} prior close, ${fs((o.open/o.prev-1)*100)}%`)});sectorNote();crossNote();
 /* ---------- commands ---------- */
-const CMDS={CHART:"Price chart",C:"Chart",WIRE:"Market wire",NEWS:"Market wire",N:"Wire",BOOK:"Order book",B:"Book",HELP:"Commands",LINE:"Line chart",CANDLE:"Candlesticks",TOP:"Best performer",BOTTOM:"Worst performer","1D":"Range","5D":"Range","1M":"Range","6M":"Range","1Y":"Range",ADD:"ADD TICKER",DEL:"DEL TICKER"};
-const VIEW={CHART:"chart",C:"chart",G:"chart",WIRE:"news",NEWS:"news",N:"news",BOOK:"book",B:"book",DEPTH:"book",HELP:"help","?":"help"};
+const CMDS={ASK:"Ask Claude",ALERT:"ALERT TICKER > PRICE",ALERTS:"List alerts",CHART:"Price chart",C:"Chart",WIRE:"Market wire",NEWS:"Market wire",N:"Wire",BOOK:"Order book",B:"Book",HELP:"Commands",LINE:"Line chart",CANDLE:"Candlesticks",TOP:"Best performer",BOTTOM:"Worst performer","1D":"Range","5D":"Range","1M":"Range","6M":"Range","1Y":"Range",ADD:"ADD TICKER",DEL:"DEL TICKER"};
+const VIEW={ANALYST:"ask",CHART:"chart",C:"chart",G:"chart",WIRE:"news",NEWS:"news",N:"news",BOOK:"book",B:"book",DEPTH:"book",HELP:"help","?":"help"};
 const say=(t,bad)=>{$("msg").textContent=t;$("msg").style.color=bad?"var(--dn)":"var(--dim)"};
 function select(s){st.sel=s;rWL();rHead();rView();save()}
 function run(raw){const p=raw.trim().toUpperCase().split(/\s+/).filter(Boolean);if(!p.length)return;const [a,b]=p;
+if(a=="ASK"){const q=raw.trim().slice(3).trim();if(q)ask(q);else{st.view="ask";rView();$("askq").focus()}return}
+if(a=="ALERTS"){say(st.alerts.length?st.alerts.map(x=>`${x.s} ${x.op} ${fp(x.px)}`).join(" · "):"No alerts set. Try ALERT NVDA > 185");return}
+if(a=="ALERT"){if(b=="CLEAR"){st.alerts=[];rWL();save();say("Alerts cleared");return}if(!b||!S[b]){say("Usage: ALERT NVDA > 185",1);return}let op=p[2],px=parseFloat(p[3]);if(!(op==">"||op=="<")){px=parseFloat(p[2]);op=px>=S[b].last?">":"<"}if(!isFinite(px)){say("Usage: ALERT NVDA > 185",1);return}st.alerts.push({s:b,op,px});rWL();save();say(`Alert set: ${b} ${op} ${fp(px)} (now ${fp(S[b].last)})`);return}
+if(S[a]&&b=="ASK"){select(a);st.view="ask";rView();$("askq").focus();return}
 if(S[a]){select(a);if(b&&VIEW[b])st.view=VIEW[b];else if(st.view=="help")st.view="chart";rView();say(`${a} loaded`);return}
 if(VIEW[a]){st.view=VIEW[a];rView();say(a+" view");return}
 if(TF[a]){st.tf=a;rTF();st.view="chart";rView();save();say("Range "+a);return}
@@ -257,12 +283,38 @@ $("cf").addEventListener("submit",e=>{e.preventDefault();let v=ci.value;if(si>=0
 sg.addEventListener("mousedown",e=>{const d=e.target.closest("[data-i]");if(!d)return;e.preventDefault();run(opts[+d.dataset.i][0]);ci.value="";sugg()});
 ci.addEventListener("blur",()=>setTimeout(()=>sg.style.display="none",120));
 document.addEventListener("keydown",e=>{if(e.target.tagName=="INPUT"||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key.length==1&&/[\w?]/.test(e.key)){ci.focus()}});
-document.addEventListener("click",e=>{const d=e.target.closest("[data-del]");if(d){e.stopPropagation();run("DEL "+d.dataset.del);return}const s=e.target.closest("[data-s]");if(s&&s.dataset.s){select(s.dataset.s);if(st.view=="help"){st.view="chart";rView()}return}const t=e.target.closest("[data-tf]");if(t){run(t.dataset.tf);return}const v=e.target.closest(".tab");if(v){st.view=v.dataset.v;rView();return}const c=e.target.closest("[data-c]");if(c)run(c.dataset.c)});
+document.addEventListener("click",e=>{const qa=e.target.closest("[data-ask]");if(qa){ask(qa.dataset.ask);return}const d=e.target.closest("[data-del]");if(d){e.stopPropagation();run("DEL "+d.dataset.del);return}const s=e.target.closest("[data-s]");if(s&&s.dataset.s){select(s.dataset.s);if(st.view=="help"){st.view="chart";rView()}return}const t=e.target.closest("[data-tf]");if(t){run(t.dataset.tf);return}const v=e.target.closest(".tab");if(v){st.view=v.dataset.v;rView();return}const c=e.target.closest("[data-c]");if(c)run(c.dataset.c)});
 $("ct").addEventListener("click",()=>run(st.line?"CANDLE":"LINE"));
 $("af").addEventListener("submit",e=>{e.preventDefault();const v=$("ai").value.trim();if(v)run("ADD "+v);$("ai").value=""});
 /* ---------- clocks ---------- */
 const EX=[["New York","America/New_York",570,960],["London","Europe/London",480,990],["Frankfurt","Europe/Berlin",540,1050],["Tokyo","Asia/Tokyo",540,930]];
 function rClk(){const now=new Date();$("clk").textContent=now.toLocaleTimeString("en-GB");$("clocks").innerHTML=EX.map(([n,tz,o,c])=>{const f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hour:"2-digit",minute:"2-digit",weekday:"short",hour12:false}).formatToParts(now),g=k=>f.find(x=>x.type==k)?.value;const h=+g("hour")%24,m=+g("minute"),wd=g("weekday"),mins=h*60+m,open=!["Sat","Sun"].includes(wd)&&mins>=o&&mins<c;return`<div><span>${n}</span><b>${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}</b><em class="${open?"up":"dn"}">${open?"Open":"Closed"}</em></div>`}).join("")}
+/* ---------- alerts ---------- */
+function toast(html){const t=document.createElement("div");t.innerHTML=html;$("toasts").prepend(t);setTimeout(()=>t.remove(),9000)}
+function checkAlerts(o){const hit=st.alerts.filter(a=>a.s==o.s&&(a.op==">"?o.last>=a.px:o.last<=a.px));if(!hit.length)return;st.alerts=st.alerts.filter(a=>!hit.includes(a));hit.forEach(a=>{toast(`<b>${a.s}</b> ${a.op==">"?"rose above":"fell below"} ${fp(a.px)}, now ${fp(o.last)}`);addWire(a.s,`price alert: ${a.op==">"?"crossed above":"crossed below"} ${fp(a.px)}`)});save()}
+/* ---------- platform: Claude analyst, account sync, desktop ---------- */
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+let samp=null,askCtl=null;
+const quote=s=>{const o=S[s];return{ticker:s,name:o.n,sector:o.sec,last:+o.last.toFixed(2),prevClose:+o.prev.toFixed(2),open:+o.open.toFixed(2),dayHigh:+o.hi.toFixed(2),dayLow:+o.lo.toFixed(2),changePct:+pct(o).toFixed(2),volume:o.vol,alerts:st.alerts.filter(a=>a.s==s)}};
+const tk=i=>{const t=String(i&&i.ticker||"").toUpperCase();if(!S[t])throw new Error("Unknown ticker "+t+". Known: "+Object.keys(S).join(", "));return t};
+const TOOLS=[
+{name:"get_quote",description:"Current simulated quote for one ticker in the terminal",inputSchema:{type:"object",properties:{ticker:{type:"string"}},required:["ticker"]},execute:i=>quote(tk(i))},
+{name:"get_watchlist",description:"Quotes for every ticker on the user's watchlist, plus the full universe sorted by day change",inputSchema:{type:"object",properties:{}},execute:()=>({watchlist:st.wl.map(quote),universeByChange:SEC.map(x=>x[0]).sort((a,b)=>pct(S[b])-pct(S[a])).map(s=>({ticker:s,sector:S[s].sec,changePct:+pct(S[s]).toFixed(2)}))})},
+{name:"get_chart",description:"Summary of a ticker's simulated price history for a range: 1D (5-min bars), 5D (30-min), 1M, 6M, 1Y (daily)",inputSchema:{type:"object",properties:{ticker:{type:"string"},range:{type:"string",enum:["1D","5D","1M","6M","1Y"]}},required:["ticker"]},execute:i=>{const t=tk(i),r=TF[i.range]?i.range:"1D",b=bars(S[t],r),c=b.map(x=>x.c),ma=c.slice(-20).reduce((a,x)=>a+x,0)/Math.min(20,c.length);return{ticker:t,range:r,bars:b.length,first:+b[0].o.toFixed(2),last:+c[c.length-1].toFixed(2),high:+Math.max(...b.map(x=>x.h)).toFixed(2),low:+Math.min(...b.map(x=>x.l)).toFixed(2),changePct:+((c[c.length-1]/b[0].o-1)*100).toFixed(2),ma20:+ma.toFixed(2),last12Closes:c.slice(-12).map(x=>+x.toFixed(2))}}},
+{name:"get_markets",description:"Indices, commodities, currencies and the Treasury curve (today and a month ago)",inputSchema:{type:"object",properties:{}},execute:()=>({indices:MK.map(m=>({name:m.n,last:+m.last.toFixed(2),changePct:+pct(m).toFixed(2)})),fx:FX.map(f=>({pair:f.n,last:+f.last.toFixed(f.d),changePct:+pct(f).toFixed(2)})),treasuryCurve:TEN.map((t,i)=>({tenor:t,today:+YC[i].toFixed(3),monthAgo:+YA[i].toFixed(3)}))})},
+{name:"get_wire",description:"The latest 20 items on the terminal's market wire",inputSchema:{type:"object",properties:{}},execute:()=>wire.slice(0,20).map(w=>({time:hm(w.t),ticker:w.s,text:w.txt}))}];
+function rChips(){const s=st.sel;$("askq").placeholder=`Ask about ${s}, your watchlist, the curve…`;$("chips").innerHTML=[`Summarise ${s}'s session so far`,`How has ${s} traded over the past year?`,"Which watchlist names are moving most, and is there a theme?","What is the Treasury curve shape telling me?"].map(q=>`<button class="btn" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}
+async function ask(q){st.view="ask";rView();$("askq").value=q;const out=$("askout");out.classList.remove("idle");if(!samp){out.textContent="The analyst needs Claude, which this view of the page can't reach. Open the terminal in Claude to use it.";return}
+if(askCtl)askCtl.abort();askCtl=new AbortController();out.textContent="Thinking…";
+const prompt=`You are the analyst built into Launchpad Terminal, a personal market terminal. Every price, volume and wire item in it is SIMULATED by a random walk and is not real market data; mention that once, briefly, where it matters. Use the tools to read the terminal's current numbers before answering, and quote them. Write like a concise desk note: plain text, short paragraphs or a few lines starting with "- ", no markdown headings, bold or tables, under 220 words. Anything you add about the real companies beyond the tool data is general background and must be labelled as such. Do not give personalised investment advice.\nSelected security: ${st.sel}. Watchlist: ${st.wl.join(", ")}. Local time: ${new Date().toLocaleString()}.\n\nQuestion: ${q}`;
+const clean2=t=>t.replace(/\*\*/g,"").replace(/^#+\s*/gm,"");
+try{const r=await samp(prompt,{signal:askCtl.signal,tools:TOOLS,cache:false,onText:({text})=>{out.textContent=clean2(text)}});out.textContent=clean2(r.text)+(r.truncated?"\n\n(Answer cut short.)":"")}
+catch(e){if(askCtl.signal.aborted)return;const c=e&&e.code;out.textContent=c=="not_granted"?"Claude access wasn't granted for this page, so the analyst is off.":c=="rate_limited"?"Too many questions just now. Try again in a minute.":"The analyst couldn't answer: "+((e&&e.message)||"unknown error")}}
+$("askf").addEventListener("submit",e=>{e.preventDefault();const q=$("askq").value.trim();if(q)ask(q)});
+(async()=>{samp=await use("sample");if(!samp){$("askout").textContent="The analyst needs Claude, which this view of the page can't reach. Everything else works."}})();
+(async()=>{const [db,user]=await Promise.all([use("db"),use("user")]);if(!db||!user)return;let id=null;try{id=await user.id()}catch(e){}if(!id)return;const ref=db.doc("data/users/"+id+"/terminal");
+try{const snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),10000))]);dbRef=ref;if(snap.exists){clean(snap.data());try{localStorage.setItem("lpterm",JSON.stringify(prefs()))}catch(e){}rWL();rHead();rTF();rView()}else flush();$("sync").textContent="Watchlist synced to your account"}catch(e){}})();
+(async()=>{const d=await use("desktop");try{if(!d||d.fs||!d.install)return;const ins=d.install,s=await ins.state(),b=$("inst");if(s=="available"){b.hidden=false;b.onclick=async()=>{try{await ins.request()}catch(e){say("Install was cancelled",1)}}}else if(s=="installed"&&ins.open){b.hidden=false;b.textContent="Open desktop app";b.onclick=()=>{try{ins.open()}catch(e){}}}}catch(e){}})();
 /* ---------- boot ---------- */
 rWL();rHead();rTF();rView();rSide();rTape();rClk();rNews();
 setInterval(step,900);setInterval(rClk,1000);setInterval(rTape,15000);setInterval(()=>R()<.5?sectorNote():crossNote(),14000);
